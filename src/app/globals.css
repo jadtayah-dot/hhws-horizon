@@ -1,26 +1,191 @@
 @import "tailwindcss";
 
+/* ============================================================================
+   HHWS "Horizon" — Design tokens (Tailwind v4 @theme)
+   Palette + type + motion per design-system/MASTER.md
+   ========================================================================== */
+@theme {
+  /* Palette — deep HBKU-adjacent navy/blue with a brass metallic accent.
+     The historical token names (ink / bone) are kept so components need no churn:
+     `ink*` = the dark navy family, `bone*` = the cool light family. */
+  --color-ink: #0a1b30; /* deep navy base (dark sections) */
+  --color-ink-soft: #0f2742; /* navy surface / cards on dark */
+  --color-ink-line: #213d5e; /* navy hairlines / borders */
+  --color-bone: #edf1f6; /* cool porcelain (light sections) / near-white on navy */
+  --color-bone-soft: #f6f8fc; /* lighter surface on light */
+  --color-bone-line: #d6e0ec; /* light borders */
+  --color-green: #11463d; /* sustainability accent (used sparingly) */
+  --color-green-deep: #0c342d;
+  --color-brass: #c2a14d; /* metallic accent */
+  --color-brass-light: #d8be7a;
+  --color-brass-deep: #6b5418; /* AA-compliant brass for small text on light */
+  --color-maroon: #7a1c2e;
+  --color-steel: #2c5f7c; /* mid blue-grey (data motif) */
+  --color-blue: #2e6ca8; /* mid blue accent */
+  --color-blue-bright: #4f93d6; /* bright blue highlight (sparingly) */
+
+  /* Text helpers */
+  --color-bone-text: #d7e1ec; /* cool body text on navy */
+  --color-ink-muted: #475569; /* muted body on light (AA) */
+  --color-bone-muted: #93a6bc; /* cool muted body on navy (AA) */
+
+  /* Type */
+  --font-display: var(--font-fraunces), ui-serif, Georgia, serif;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-label: var(--font-space-grotesk), ui-monospace, monospace;
+
+  /* Motion */
+  --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-soft: cubic-bezier(0.4, 0, 0.2, 1);
+
+  /* Fluid display sizes */
+  --text-mega: clamp(2.75rem, 8vw, 7.5rem);
+  --text-hero: clamp(2.5rem, 6.5vw, 5.75rem);
+  --text-display: clamp(2rem, 4.5vw, 3.75rem);
+}
+
+/* ============================================================================
+   Base
+   ========================================================================== */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  color-scheme: dark;
+  --z-base: 0;
+  --z-raised: 10;
+  --z-nav: 40;
+  --z-cursor: 9999;
+  --z-overlay: 50;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+* {
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  scroll-behavior: smooth;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--color-ink);
+  color: var(--color-bone-text);
+  font-family: var(--font-sans);
+  font-feature-settings: "ss01", "cv01";
+  /* `clip` (not `hidden`) prevents horizontal scroll WITHOUT making <body> a
+     scroll container — `hidden` would, which breaks Lenis wheel/trackpad scroll. */
+  overflow-x: clip;
+}
+
+::selection {
+  background: var(--color-brass);
+  color: var(--color-ink);
+}
+
+/* Editorial display helpers */
+.font-display {
+  font-family: var(--font-display);
+  font-optical-sizing: auto;
+  letter-spacing: -0.02em;
+}
+.font-label {
+  font-family: var(--font-label);
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+}
+
+/* Hide scrollbars on horizontally-scrolling rails (tab nav, etc.) */
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Thin hairline using brass at low alpha */
+.hairline {
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in srgb, var(--color-brass) 55%, transparent),
+    transparent
+  );
+  height: 1px;
+}
+
+/* Ken-Burns slow zoom for the photo montage (reads as ambient video) */
+@keyframes kenburns {
+  from {
+    transform: scale(1) translate(0, 0);
+  }
+  to {
+    transform: scale(1.09) translate(-1.5%, -1.5%);
+  }
+}
+.animate-kenburns {
+  animation: kenburns 7s var(--ease-soft) forwards;
+}
+
+/* Slow drifting aurora gradient for the hero (multiple blue shades) */
+@keyframes aurora-drift {
+  0% {
+    transform: translate3d(-6%, -4%, 0) scale(1.1) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(6%, 4%, 0) scale(1.25) rotate(8deg);
+  }
+  100% {
+    transform: translate3d(-6%, -4%, 0) scale(1.1) rotate(0deg);
+  }
+}
+.animate-aurora {
+  animation: aurora-drift 26s ease-in-out infinite;
+}
+
+/* Data-motif gridlines as a decorative background */
+.data-grid {
+  background-image:
+    linear-gradient(
+      to right,
+      color-mix(in srgb, currentColor 7%, transparent) 1px,
+      transparent 1px
+    ),
+    linear-gradient(
+      to bottom,
+      color-mix(in srgb, currentColor 7%, transparent) 1px,
+      transparent 1px
+    );
+  background-size: 64px 64px;
+}
+
+/* ============================================================================
+   Focus — visible rings for keyboard nav (accessibility, non-negotiable)
+   ========================================================================== */
+:focus-visible {
+  outline: 2px solid var(--color-brass);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+/* Custom-cursor mode hides the native cursor on pointer-fine devices only.
+   Toggled by adding `.cursor-none` to <html> from JS (never on touch / RM). */
+html.cursor-none,
+html.cursor-none * {
+  cursor: none !important;
+}
+
+/* ============================================================================
+   Reduced motion — global safety net (JS handles the richer fallbacks)
+   ========================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
 }
